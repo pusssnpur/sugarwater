@@ -88,6 +88,13 @@ kc_*/
 cocoatop-ref/
 lara-ref/
 tools/
+!tools/
+tools/*
+!tools/offset_finder/
+!tools/offset_finder/**
+!tools/terminus/
+!tools/terminus/**
+tools/offset_finder/offsets/
 docs/
 # Persistent live logs (contain kernel addresses; keep local)
 logs/

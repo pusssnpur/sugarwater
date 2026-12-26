@@ -108,5 +108,9 @@ on-device read/write/proof and cleanup pass.
 - Cyanide offsets outside the RemoteCall/primitive set. Tweak-specific
   structures still inherit nearby iOS 26 values where no iOS 27 measurement is
   available, so individual tweaks need validation separately.
-- The other Terminus profiles (`iPad16,1`, `iPhone19,2`, `iPhone19,4`) are not
-  admitted by Cyanide until their Cyanide offsets are ported.
+- The other Terminus profiles (`iPad16,1`, `iPhone19,2`, `iPhone19,4`) can be
+  added or refreshed with the [Offset Finder](../offset_finder/README.md), which
+  generates exact `kProfiles[]` rows and the matching `allproc` anchor. Cyanide
+  also runs the finder on device for an iOS 27 machine/build with no committed
+  row; validate each new target on hardware before treating its tweaks as
+  supported.

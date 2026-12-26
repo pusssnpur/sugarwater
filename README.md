@@ -28,8 +28,12 @@ On the DarkSword path, any iPhone or iPad on a supported version should work,
 including A-series and M-series iPads. There is no separate device whitelist:
 Cyanide checks the iOS version and finds its kernel offsets by scanning, so
 hardware from older A-series through A18 is handled by the same code. On iOS 27
-the Terminus backend is the opposite: it is tied to an exact machine/build
-profile, and it fails closed on anything else.
+the Terminus backend uses exact machine/build profiles. If no profile is
+committed for the running device/build, Cyanide's on-device Offset Finder
+downloads the exact kernelcache, derives the Terminus profile and `allproc`
+anchor, and persists them in its app container for later runs. The same finder
+is also available as a [command-line/CI tool](tools/offset_finder/README.md) for
+pre-generating rows.
 
 Confirmed working on iPhone 16 Pro Max (iOS 18.5), iPhone 15 Pro Max
 (iOS 17.3.1) and M-series iPad.
@@ -37,7 +41,8 @@ Confirmed working on iPhone 16 Pro Max (iOS 18.5), iPhone 15 Pro Max
 > **Note:** on the DarkSword path, iPhone 17 and newer (`iPhone18,x` and above)
 > and M5 iPads (`iPad17,x` and above) are refused up front by model
 > identifier, so you get a clear message rather than a failed exploit. The
-> Terminus path admits only the exact rows listed above.
+> Terminus path admits the exact rows in `kProfiles[]`; the Offset Finder adds
+> rows for further iOS 27 devices/builds from their kernelcaches.
 
 ## Tweaks
 
@@ -415,6 +420,7 @@ iOS/iPadOS 18.7.2 and 26.1. Later builds are outside this kernel exploit window.
   LiveWP ports.
 - Banana ([`hxhlb/cyanide`](https://github.com/hxhlb/cyanide)): iPad Dock, ported with changes for iOS 18 and a separate App Library for the Dock.
 - [`tomt000`](https://github.com/tomt000): [Dynamic Stage](https://havoc.app/package/dynamicstage) — the original Stage Manager-for-iPhone tweak whose split-view + scene-hosting design Dynamic Stage Lite re-implements over RemoteCall.
+- [`c22dev`](https://github.com/c22dev): [OffsetFinder2](https://github.com/c22dev/OffsetFinder2), vendored as Cyanide's iOS 27 Offset Finder for generating Terminus target profiles from an IPSW or kernelcache.
 
 ### UI inspiration
 

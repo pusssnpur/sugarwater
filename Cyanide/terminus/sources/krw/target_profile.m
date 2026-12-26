@@ -1,9 +1,11 @@
 #import "target_profile.h"
 
 #import "krw.h"
+#import "../../../kexploit/offset_finder.h"
 
-// Exact-build profiles only. A new entry is generated and validated off-device;
-// the app never guesses kernel addresses on an unknown target.
+// Exact-build profiles. Committed rows are validated off-device; a target
+// without one is profiled on device by Cyanide's Offset Finder from its exact
+// kernelcache and returned by KRWGeneratedProfileFind below.
 static const KRWTargetProfile kProfiles[] = {
     {
         .identifier = "ipad16,1-24B156",
@@ -954,7 +956,7 @@ const KRWTargetProfile *KRWTargetProfileFind(NSString *machine,
             return profile;
         }
     }
-    return NULL;
+    return KRWGeneratedProfileFind(machine, build);
 }
 
 NSString *KRWTargetProfileName(const KRWTargetProfile *profile) {

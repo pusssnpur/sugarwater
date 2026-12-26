@@ -1,0 +1,86 @@
+name: Offset Finder
+
+on:
+  workflow_dispatch:
+    inputs:
+      ipsw_url:
+        description: IPSW URL (https://.../iPhone19,2_27.0.1_24A446_Restore.ipsw)
+        required: true
+        type: string
+      device:
+        description: Product type override (only if the IPSW shares a kernelcache)
+        required: false
+        type: string
+      build:
+        description: Build override (only with a local kernelcache)
+        required: false
+        type: string
+      version:
+        description: iOS version for the output file name
+        required: false
+        type: string
+      apply:
+        description: Commit the generated profile row and allproc anchor to this branch
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  find-offsets:
+    runs-on: macos-15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --disable-pip-version-check capstone
+          brew install blacktop/tap/ipsw
+
+      - name: Run Offset Finder
+        env:
+          IPSW_URL: ${{ inputs.ipsw_url }}
+          DEVICE: ${{ inputs.device }}
+          BUILD: ${{ inputs.build }}
+          VERSION: ${{ inputs.version }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          args=("$IPSW_URL" --out artifacts)
+          [ -n "${DEVICE:-}" ] && args+=(--device "$DEVICE")
+          [ -n "${BUILD:-}" ] && args+=(--build "$BUILD")
+          [ -n "${VERSION:-}" ] && args+=(--version "$VERSION")
+          if [ "${APPLY:-false}" = "true" ]; then
+            args+=(--apply)
+          fi
+          bash tools/offset_finder/run.sh "${args[@]}"
+
+      - name: Upload generated profile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offset-finder-output
+          path: artifacts/
+          if-no-files-found: warn
+
+      - name: Commit generated profile
+        if: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cyanide/terminus/sources/krw/target_profile.m Cyanide/kexploit/terminus_generated.h
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "Add Offset Finder target profile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

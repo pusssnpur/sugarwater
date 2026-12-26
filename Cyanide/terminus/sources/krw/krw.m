@@ -6,6 +6,7 @@
 #import "libkrw_conformance.h"
 #import "transport.h"
 #import "target_profile.h"
+#import "../../../kexploit/offset_finder.h"
 
 #import <CommonCrypto/CommonDigest.h>
 #import <errno.h>
@@ -1354,9 +1355,19 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     NSString *build = SysctlString("kern.osversion") ?: @"";
     _profile = KRWTargetProfileFind(machine, build);
     if (!_profile) {
-        return [self fail:[NSString stringWithFormat:
-            @"unsupported exact target %@/%@", machine, build]
-                         code:11 error:error];
+        [self emit:[NSString stringWithFormat:
+            @"TARGET no committed profile for %@/%@; running on-device Offset Finder",
+            machine, build]];
+        NSError *finderError = nil;
+        const KRWTargetProfile *generated =
+            KRWGeneratedProfileBuild(machine, build, &finderError);
+        if (!generated) {
+            return [self fail:[NSString stringWithFormat:
+                @"on-device Offset Finder failed: %@",
+                finderError.localizedDescription ?: @"unknown error"]
+                          code:11 error:error];
+        }
+        _profile = generated;
     }
     [self emit:[NSString stringWithFormat:@"TARGET %@",
         KRWTargetProfileName(_profile)]];

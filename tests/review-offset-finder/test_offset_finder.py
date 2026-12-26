@@ -226,6 +226,13 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("grab_kernelcache_for", finder)
         self.assertIn("Application Support", finder)
         self.assertIn("compression_decode_buffer", finder)
+        self.assertIn("KRWExtractSystemKernelcache", finder_header)
+        self.assertIn("KRWGeneratedProfileExtractSystemKernelcache", finder_header)
+        self.assertIn("get_bootManifestHash", finder)
+        self.assertIn("get_vnode_for_path_by_namecache", finder)
+        self.assertIn("/private/preboot", finder)
+        self.assertIn("KRWGeneratedProfileExtractSystemKernelcache(machine, build, &extractError)",
+                      backend)
 
 
 if __name__ == "__main__":

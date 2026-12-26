@@ -31,9 +31,11 @@ hardware from older A-series through A18 is handled by the same code. On iOS 27
 the Terminus backend uses exact machine/build profiles. If no profile is
 committed for the running device/build, Cyanide's on-device Offset Finder
 downloads the exact kernelcache, derives the Terminus profile and `allproc`
-anchor, and persists them in its app container for later runs. The same finder
-is also available as a [command-line/CI tool](tools/offset_finder/README.md) for
-pre-generating rows.
+anchor, and persists them in its app container for later runs. Once kernel access
+is live, it also extracts the running system's kernelcache from preboot on device
+by vnode redirect (the same approach as lara's kernelcache extractor) and caches
+that image for future profile work. The same finder is also available as a
+[command-line/CI tool](tools/offset_finder/README.md) for pre-generating rows.
 
 Confirmed working on iPhone 16 Pro Max (iOS 18.5), iPhone 15 Pro Max
 (iOS 17.3.1) and M-series iPad.

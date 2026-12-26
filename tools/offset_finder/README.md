@@ -8,7 +8,10 @@ Cyanide also runs the same finder **on device**. When no committed profile
 matches the running iOS 27 machine/build, the app downloads the exact
 kernelcache (or reuses the cached one), derives and persists the profile and
 `allproc` anchor under `Library/Application Support/Cyanide/OffsetFinder/`,
-and uses it immediately and on later launches. No workflow, profile row or
+and uses it immediately and on later launches. Once kernel R/W is live it also
+extracts the device's own system kernelcache from preboot using a vnode redirect
+(the approach from [pusssnpur/larpa](https://github.com/pusssnpur/larpa)'s
+kernelcache extractor) and caches that image. No workflow, profile row or
 rebuild is required for that device. The scripts here remain useful for
 generating a row ahead of time or for inspecting a kernelcache on a computer.
 
